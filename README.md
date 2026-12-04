@@ -35,6 +35,7 @@ own volume, database, admin account, ports and (behind your proxy) its own domai
 9. [Backup & restore](#9-backup--restore)
 10. [Troubleshooting](#10-troubleshooting)
 11. [Switching to PyPI installs (Route A)](#11-switching-to-pypi-installs-route-a)
+12. [License](#12-license)
 
 ---
 
@@ -347,11 +348,31 @@ the same.
 
 ---
 
+## 12. License
+
+This repository (the deployment scaffold — Dockerfile, compose, scripts, docs) is released
+under the **MIT License** — see [LICENSE](LICENSE). © 2026 Isaac Neuhaus.
+
+It bundles two separately-licensed projects, each fetched into `vendor/` at build time and
+distributed under its own terms:
+
+| Bundled project | License |
+|---|---|
+| [canvasxpress-dashboards](https://github.com/neuhausi/canvasxpress-dashboards) | MIT |
+| [canvasxpress-mcp](https://github.com/neuhausi/canvasxpress-mcp) | MIT |
+
+The CanvasXpress visualization engine itself is distributed under its own license; a
+`CXD_CANVASXPRESS_LICENSE` key removes the watermark. Review every bundled project's license
+before redistributing an image you build from this repo.
+
+---
+
 ### Repo layout
 
 ```
 canvasxpress-docker/
 ├── README.md              ← this file
+├── LICENSE                ← MIT
 ├── Dockerfile             ← bundles both services into one image
 ├── entrypoint.sh          ← starts mcp + dashboards, ties their lifecycles
 ├── docker-compose.yml     ← one stack per client (project name + volume)
