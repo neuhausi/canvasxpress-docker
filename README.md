@@ -354,6 +354,29 @@ For Postgres-backed deployments, back up the database with your usual `pg_dump` 
 | Logs | `docker compose -p cxd-<client> logs -f` (lines are prefixed `[cxd-deploy]`). |
 | Readiness | `/readyz` (app) and `/health` (MCP). |
 
+### Tip: diagnosing the NL Builder
+
+When the natural-language Builder misbehaves, work from the app toward the MCP:
+
+1. **Is the LLM configured?** `GET /api/llm/status` reports whether a provider key is set.
+   No key → the Chat view is disabled or errors; set `CXD_LLM_API_KEY` (planner) and the
+   MCP-side provider key (`ANTHROPIC_API_KEY`/`OPENAI_API_KEY`/`GEMINI_API_KEY`, matching
+   `MCP_EXTRA`), then restart the stack.
+2. **Is the MCP reachable from the app?** Inside the container the app calls
+   `CXD_MCP_URL=http://127.0.0.1:8100`. Confirm the MCP is healthy:
+   `docker compose -p cxd-<client> exec dashboards curl -fsS http://127.0.0.1:8100/health`.
+3. **Silent fallback hiding the real error?** By default an unreachable/rejecting MCP makes
+   the chat quietly fall back to the planner LLM writing configs itself. To surface the
+   failure instead, set `CXD_MCP_REQUIRED=on` in the client env (chat returns `502` and
+   `/readyz` fails when MCP is down).
+4. **Inspect what the MCP actually returned.** The bridge logs every request/response;
+   read the tail with `GET /api/llm/mcp-log?n=50` (requires `CXD_MCP_LOG` to be set and the
+   caller to be signed in). This shows whether configs were generated, validated, or had
+   parameters stripped.
+5. **Provider/key mismatch is the usual culprit** — e.g. `MCP_EXTRA=openai` but only
+   `ANTHROPIC_API_KEY` is set. The provider installed at build time (`MCP_EXTRA`) must match
+   the key you supply.
+
 ---
 
 ## 11. Switching to PyPI installs (Route A)
