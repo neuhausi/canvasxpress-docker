@@ -22,6 +22,32 @@ own volume, database, admin account, ports and (behind your proxy) its own domai
 
 ---
 
+## Quickstart
+
+Spin up your first client stack in four commands (Docker + git required; see
+[Prerequisites](#1-prerequisites) for the full list):
+
+```bash
+git clone https://github.com/neuhausi/canvasxpress-docker.git
+cd canvasxpress-docker
+./bootstrap.sh                 # fetch the two app sources into vendor/
+./new-client.sh acme --up      # scaffold clients/acme.env (secrets + ports) and build+start
+```
+
+Then open the app, create the first account (it becomes admin), and start building:
+
+```bash
+# Ports are printed by new-client.sh; the first client defaults to 8000/8100.
+open http://localhost:8000/          # macOS (use your browser otherwise)
+curl -fsS http://localhost:8100/health   # MCP server ready
+```
+
+To enable the **natural-language Builder**, edit `clients/acme.env`, set
+`ANTHROPIC_API_KEY=...`, and re-run the compose line printed by `new-client.sh`. Add the
+next client with `./new-client.sh globex --up` (ports auto-increment). Full details below.
+
+---
+
 ## Contents
 
 1. [Prerequisites](#1-prerequisites)
