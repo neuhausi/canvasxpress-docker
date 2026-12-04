@@ -1,0 +1,47 @@
+# One stack PER CLIENT. Bring a client up with its own env file and project
+# name so its container, volume and ports never collide with another client's:
+#
+#   ./new-client.sh acme                       # scaffold clients/acme.env
+#   docker compose --env-file clients/acme.env -p cxd-acme up -d --build
+#
+# -p cxd-<client> namespaces everything: container cxd-acme-dashboards-1 and
+# volume cxd-acme_cxd-data. Repeat per client on the same host or across hosts.
+
+services:
+  dashboards:
+    build:
+      context: .
+      args:
+        MCP_EXTRA: "${MCP_EXTRA:-anthropic}"
+        CXD_EXTRAS: "${CXD_EXTRAS:-web}"
+    image: cxd-deploy:${IMAGE_TAG:-latest}
+    ports:
+      - "${DASH_PORT:-8000}:8000"     # dashboards app
+      - "${MCP_PORT:-8100}:8100"      # MCP server (bind to 127.0.0.1 in prod; see README)
+    volumes:
+      - cxd-data:/data
+    environment:
+      # --- identity / security (set per client in the env file) ---
+      SESSION_SECRET: "${SESSION_SECRET:?set SESSION_SECRET in the client env file}"
+      ALLOW_SIGNUP: "${ALLOW_SIGNUP:-0}"
+      CXD_ADMINS: "${CXD_ADMINS:-}"
+      CXD_HTTPS_ONLY: "${CXD_HTTPS_ONLY:-1}"
+      CXD_PUBLISH_BASE_URL: "${CXD_PUBLISH_BASE_URL:-}"
+      CXD_BANNER: "${CXD_BANNER:-}"
+      # --- CanvasXpress engine / license ---
+      CXD_CANVASXPRESS_URL: "${CXD_CANVASXPRESS_URL:-}"
+      CXD_CANVASXPRESS_LICENSE: "${CXD_CANVASXPRESS_LICENSE:-}"
+      # --- NL Builder: dashboards-side LLM (plans) + MCP-side LLM (chart configs) ---
+      CXD_LLM_API_KEY: "${CXD_LLM_API_KEY:-}"
+      CXD_LLM_MODEL: "${CXD_LLM_MODEL:-}"
+      LLM_PROVIDER: "${MCP_EXTRA:-anthropic}"
+      ANTHROPIC_API_KEY: "${ANTHROPIC_API_KEY:-}"
+      OPENAI_API_KEY: "${OPENAI_API_KEY:-}"
+      GEMINI_API_KEY: "${GEMINI_API_KEY:-}"
+      # --- service token for headless seeding / MCP publish ---
+      CXD_API_KEY: "${CXD_API_KEY:-}"
+      CXD_API_USER: "${CXD_API_USER:-}"
+    restart: unless-stopped
+
+volumes:
+  cxd-data:

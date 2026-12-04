@@ -1,0 +1,9 @@
+# Per-client secrets — never commit
+clients/*.env
+
+# Vendored app sources — fetched by bootstrap.sh
+vendor/
+
+# Local scratch
+*.log
+.DS_Store
